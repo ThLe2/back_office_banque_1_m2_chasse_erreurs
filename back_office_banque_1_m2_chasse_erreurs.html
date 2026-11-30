@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La chasse aux erreurs — Back office banque 1</title>
+<style>
+:root{--prune:#8C1E70;--prune-fonce:#5E1349;--prune-clair:#F4E6EE;--accent:#C77BAA;
+ --vert:#283C28;--gris:#3C3C3C;--gris-moyen:#8A7A85;--filet:#E8DCE5;--creme:#FAF6F8;
+ --ok:#2F7A4F;--ko:#B23B3B;--amb:#B5852A;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:var(--gris);font-family:"Nunito","Segoe UI",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.62}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px 60px}
+header.bandeau{background:var(--prune-fonce);color:#fff;padding:18px 0;border-bottom:4px solid var(--accent)}
+header.bandeau .wrap{padding-bottom:0}
+.chapitre{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#EAD3E3}
+.chapitre span{color:var(--accent);margin:0 6px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.25;margin:8px 0 4px;color:#fff}
+.sous{color:#EAD3E3;font-size:14.5px;margin:0}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:20px;color:var(--prune-fonce);margin:34px 0 0;padding-bottom:8px;border-bottom:2px solid var(--filet)}
+h2 .num{color:var(--accent);margin-right:8px}
+h3{font-size:15px;color:var(--vert);margin:20px 0 8px;letter-spacing:.02em}
+.carte{background:#fff;border:1px solid var(--filet);border-radius:10px;padding:20px 22px;margin:18px 0;box-shadow:0 1px 2px rgba(94,19,73,.05)}
+.enc{background:var(--prune-clair);border-left:5px solid var(--prune);padding:14px 18px;border-radius:0 8px 8px 0;margin:18px 0;font-size:15.2px}
+.enc .t{display:block;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;font-weight:800;color:var(--prune-fonce);margin-bottom:6px}
+.enc.al{background:#FBF4F4;border-left-color:var(--ko)}.enc.al .t{color:var(--ko)}
+.enc.ci{background:#FCF8F0;border-left-color:var(--amb)}.enc.ci .t{color:#8A6418}
+.enc.okb{background:#F1F8F3;border-left-color:var(--ok)}.enc.okb .t{color:var(--ok)}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.tri>div,.duo>div{background:#fff;border:1px solid var(--filet);border-radius:9px;padding:14px 15px;font-size:14.5px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.tri .h,.duo .h{font-weight:800;color:var(--prune-fonce);margin-bottom:6px;font-size:13.5px;text-transform:uppercase;letter-spacing:.05em}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.8px;background:#fff}
+th,td{border:1px solid var(--filet);padding:9px 12px;text-align:left;vertical-align:top}
+thead th{background:var(--prune-clair);color:var(--prune-fonce);font-size:13.5px}
+td.n{text-align:right;white-space:nowrap}
+b,strong{color:var(--vert)}
+button{font-family:inherit}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--prune);color:#fff;border:0;border-radius:8px;padding:11px 20px;font-weight:700;font-size:15px;cursor:pointer}
+.btn:hover{background:var(--prune-fonce)}
+.btn.sec{background:#fff;color:var(--prune);border:2px solid var(--prune)}
+.btn:disabled{background:#B9A9B4;cursor:default}
+.btn.valide{background:var(--ok)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 6px}
+.score{font-weight:800;color:var(--prune-fonce);font-size:17px}
+.fige{pointer-events:none}
+.mail{background:#fff;border:1px solid var(--filet);border-radius:8px;font-size:14.8px;margin:12px 0}
+.mail .tete{background:var(--prune-clair);padding:8px 14px;border-radius:8px 8px 0 0;font-size:13.5px;color:var(--prune-fonce)}
+.mail .corps{padding:12px 16px}
+textarea{width:100%;min-height:90px;font-family:inherit;font-size:15px;padding:10px 12px;border:1.5px solid var(--filet);border-radius:8px}
+textarea:disabled{background:#F7F2F5}
+.modele{display:none}
+.modele.vu{display:block}
+.coche label{display:block;padding:4px 0;cursor:pointer}
+footer{text-align:center;font-size:12.5px;color:var(--gris-moyen);padding:26px 18px 12px;border-top:1px solid var(--filet);margin-top:44px}
+@media(max-width:640px){.duo,.tri{grid-template-columns:1fr}h1{font-size:22px}}
+
+.lettre{background:#fff;width:660px;max-width:100%;padding:28px 34px;font-family:Georgia,"Times New Roman",serif;font-size:14.5px;line-height:1.55;color:#2B2B2B;border:1px solid var(--filet)}
+.lettre .exp{font-size:13px;color:#5E1349}.lettre .dest{margin:14px 0 0 330px;font-size:13.5px}
+.lettre .lieu{text-align:right;margin:14px 0 8px;font-size:13.5px}.lettre .obj{margin-bottom:10px}
+.lettre p{margin:0 0 9px}.lettre .sign{text-align:right;margin-top:14px;font-style:italic}
+@media(max-width:700px){.lettre .dest{margin-left:40%}}
+.lettre .mot{cursor:pointer;border-radius:3px;padding:0 1px}
+.lettre .mot:hover{background:var(--prune-clair)}
+.lettre .mot.sel{background:#FBE3EF;outline:1.5px solid var(--prune)}
+.lettre .mot.ok{background:#DDF0E3;outline:1.5px solid var(--ok)}
+.lettre .mot.faux{background:#FBE7E7;text-decoration:line-through}
+.lettre .mot.manque{background:#FCEFD9;outline:1.5px dashed var(--amb)}
+.lettre.fige .mot{cursor:default}
+.corr{font-size:14.5px}.corr li{margin:6px 0}</style></head>
+<body>
+<header class="bandeau"><div class="wrap">
+ <div class="chapitre">Back office banque 1 <span>/</span> Module 2</div><h1>La chasse aux erreurs</h1><p class="sous">Le courrier est prêt à partir : vraiment ?</p>
+</div></header>
+<div class="wrap">
+<div class="carte"><p>Voici le courrier du puzzle. Il contient <b>8 erreurs</b> : civilité, dates, références, accords, données qui n’ont rien à faire là, formule.
+Cliquez sur chaque mot erroné (un second clic annule). Pour une erreur de plusieurs mots, un clic sur l’un d’eux suffit.</p>
+<div class="enc ci"><span class="t">La méthode de relecture</span>Comparez au dossier : la cliente ou le client, les dates, les références. Relisez ensuite ligne à ligne, en cherchant une seule chose à la fois.</div>
+<div style="overflow:auto"><div class="lettre"><div class="exp"><b>Banque Delvaux — Agence en ligne</b><br>12 rue Nationale — 59000 Lille</div>
+<div class="dest">Madame Hélène GAUTHIER<br>27 rue des Tanneurs<br>59800 Lille</div>
+<div class="lieu">Lille, le 14 mars</div>
+<div class="obj"><b>Objet :</b> Votre demande d’attestation de détention de compte</div>
+<p><span class="mot err" data-juste="Madame" data-ex="La civilité ne correspond pas à la cliente : Madame Gauthier.">Monsieur</span>,</p><p><span class="mot">Vous</span> <span class="mot">nous</span> <span class="mot">avez</span> <span class="mot">demandé,</span> <span class="mot">par</span> <span class="mot">votre</span> <span class="mot">message</span> <span class="mot">du</span> <span class="mot err" data-juste="12 mars" data-ex="La demande date du 12 mars : une date postérieure au courrier est impossible.">21 mars</span>, <span class="mot">une</span> <span class="mot">attestation</span> <span class="mot">de</span> <span class="mot">détention</span> <span class="mot">de</span> <span class="mot">compte.</span></p><p><span class="mot">Vous</span> <span class="mot">la</span> <span class="mot">trouverez</span> <span class="mot">ci-jointe.</span> <span class="mot">Elle</span> <span class="mot">mentionne</span> <span class="mot">votre</span> <span class="mot">compte</span> <span class="mot">n°</span> <span class="mot err" data-juste="FR76 •••• •••• 4471" data-ex="Un numéro de compte complet n’a rien à faire dans un courrier : on le masque.">FR76 3000 4012 5577 0012 4471</span>, <span class="mot">ouvert</span> <span class="mot">à</span> <span class="mot">notre</span> <span class="mot">agence</span> <span class="mot">de</span> <span class="mot">Lille</span> <span class="mot">Grand</span> <span class="mot">Place</span></p><p><span class="mot">Cette</span> <span class="mot">attestation</span> <span class="mot err" data-juste="a été établie" data-ex="« attestation » est féminin : établie.">a été établi</span> <span class="mot">à</span> <span class="mot">la</span> <span class="mot">date</span> <span class="mot">d’aujourd’hui</span> <span class="mot">et</span> <span class="mot">peut</span> <span class="mot">être</span> <span class="mot">présentée</span> <span class="mot">à</span> <span class="mot">tout</span> <span class="mot">organisme</span> <span class="mot">qui</span> <span class="mot">vous</span> <span class="mot">la</span> <span class="mot">demande.</span></p><p><span class="mot">Pour</span> <span class="mot">toute</span> <span class="mot">question,</span> <span class="mot">vous</span> <span class="mot">pouvez</span> <span class="mot">nous</span> <span class="mot">écrire</span> <span class="mot">depuis</span> <span class="mot">votre</span> <span class="mot">messagerie</span> <span class="mot">sécurisée</span> ; <span class="mot">nous</span> <span class="mot">vous</span> <span class="mot">répondons</span> <span class="mot">sous</span> <span class="mot err" data-juste="deux jours ouvrés" data-ex="« ouvrés » s’accorde avec « jours ».">deux jours ouvré</span>.</p><p><span class="mot">Pour</span> <span class="mot">accélérer</span> <span class="mot">le</span> <span class="mot">traitement,</span> <span class="mot err" data-juste="merci de rappeler votre référence client" data-ex="Une banque ne demande jamais un code confidentiel par écrit.">merci de nous communiquer votre code confidentiel</span>.</p><p><span class="mot">Nous</span> <span class="mot">vous</span> <span class="mot">prions</span> <span class="mot">d’agréer,</span> <span class="mot">Madame,</span> <span class="mot">l’expression</span> <span class="mot">de</span> <span class="mot">nos</span> <span class="mot err" data-juste="sentiments" data-ex="« l’expression de nos sentiments » : pluriel.">sentiment</span> <span class="mot">distingués.</span></p><div class="sign"><span class="mot err" data-juste="Le service client à distance" data-ex="La signature doit identifier le service qui écrit : ici, le service client à distance de l’agence en ligne.">Votre conseiller</span></div></div></div>
+<p class="score" id="compteur">0 sélection sur 8 erreurs à trouver</p>
+<div class="actions"><button class="btn" id="valider" onclick="valider()">Valider mes réponses</button><button class="btn sec" id="rejouer" onclick="location.reload()" style="display:none">Recommencer l’exercice</button></div>
+<div id="fin" style="display:none" class="enc"><span class="t">Résultat</span><span id="bilan"></span><span style="display:block;margin-top:8px;font-weight:700;color:var(--prune-fonce)">Vous pouvez maintenant valider l’étape dans le portail.</span><ol class="corr" id="corr"></ol></div></div>
+<footer>TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</footer>
+</div>
+<script>const L=document.querySelector('.lettre');const MOTS=[...L.querySelectorAll('.mot')];
+MOTS.forEach(m=>m.onclick=()=>{if(L.classList.contains('fige'))return;m.classList.toggle('sel');
+ document.getElementById('compteur').textContent=MOTS.filter(x=>x.classList.contains('sel')).length+' sélection(s) sur 8 erreurs à trouver'});
+function valider(){L.classList.add('fige');let ok=0,faux=0;const corr=document.getElementById('corr');
+ MOTS.forEach(m=>{const s=m.classList.contains('sel'),err=m.classList.contains('err');m.classList.remove('sel');
+  if(err){if(s){m.classList.add('ok');ok++}else m.classList.add('manque');
+   const li=document.createElement('li');li.innerHTML='<b>'+m.textContent+'</b> → '+m.dataset.juste+' — '+m.dataset.ex+(s?' <span style="color:var(--ok)">✓ trouvée</span>':' <span style="color:#8A6418">oubliée</span>');corr.appendChild(li)}
+  else if(s){m.classList.add('faux');faux++}});
+ const v=document.getElementById('valider');v.disabled=true;v.textContent='Exercice validé';v.classList.add('valide');
+ const f=document.getElementById('fin');f.style.display='block';f.className='enc '+(ok===8&&!faux?'okb':'ci');
+ document.getElementById('bilan').textContent='Erreurs trouvées : '+ok+' / 8'+(faux?' · Mots justes sélectionnés à tort : '+faux:'')+'. Les corrections :';
+ document.getElementById('rejouer').style.display='inline-flex';}</script>
+</body></html>
