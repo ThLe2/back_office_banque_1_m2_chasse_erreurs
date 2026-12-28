@@ -84,6 +84,13 @@ Cliquez sur chaque mot erroné (un second clic annule). Pour une erreur de plusi
 <div id="fin" style="display:none" class="enc"><span class="t">Résultat</span><span id="bilan"></span><span style="display:block;margin-top:8px;font-weight:700;color:var(--prune-fonce)">Vous pouvez maintenant valider l’étape dans le portail.</span><ol class="corr" id="corr"></ol></div></div>
 <footer>TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</footer>
 </div>
+<script>/* TMK jeu v1 (28/12/2026) : envoie le résultat d'une partie terminée au portail du LMS.
+   Hors du portail, sans effet. Score indicatif, jamais compté dans la note. */
+(function(){var t0=null;
+['pointerdown','keydown'].forEach(function(n){addEventListener(n,function(){if(t0===null)t0=Date.now()},true)});
+window.tmkPartie=function(score,total,detail,duree){try{
+ if(duree==null)duree=t0===null?0:Math.round((Date.now()-t0)/1000);t0=null;
+ if(parent!==window)parent.postMessage({type:'tmk-jeu',v:1,score:score,total:total,duree_s:duree,detail:detail||{}},'*')}catch(e){}}})();</script>
 <script>const L=document.querySelector('.lettre');const MOTS=[...L.querySelectorAll('.mot')];
 MOTS.forEach(m=>m.onclick=()=>{if(L.classList.contains('fige'))return;m.classList.toggle('sel');
  document.getElementById('compteur').textContent=MOTS.filter(x=>x.classList.contains('sel')).length+' sélection(s) sur 8 erreurs à trouver'});
@@ -95,5 +102,5 @@ function valider(){L.classList.add('fige');let ok=0,faux=0;const corr=document.g
  const v=document.getElementById('valider');v.disabled=true;v.textContent='Exercice validé';v.classList.add('valide');
  const f=document.getElementById('fin');f.style.display='block';f.className='enc '+(ok===8&&!faux?'okb':'ci');
  document.getElementById('bilan').textContent='Erreurs trouvées : '+ok+' / 8'+(faux?' · Mots justes sélectionnés à tort : '+faux:'')+'. Les corrections :';
- document.getElementById('rejouer').style.display='inline-flex';}</script>
+ document.getElementById('rejouer').style.display='inline-flex';tmkPartie(ok,8,{faux:faux});}</script>
 </body></html>
